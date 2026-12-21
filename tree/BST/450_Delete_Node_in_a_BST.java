@@ -17,16 +17,39 @@
 class Solution {
     TreeNode root;
     int key;
+    TreeNode parent;
+
     public TreeNode deleteNode(TreeNode root, int key) {
         this.root = root;
         this.key = key;
 
+        TreeNode addr = find(root);
+        if (addr == null) return root;
+        if (addr == root && isLeaf(addr)) return null;
+
+        toLeafAndCut(addr);
+
+        return root;
+
     }
 
-    public void toLeaf(TreeNode node) {
+    public void toLeafAndCut(TreeNode node) {
         
-        while (!isLeaf(node)) {
-            
+        if(isLeaf(node)) {
+
+            if(this.parent.left != null && this.parent.left.val == key) {
+                this.parent.left = null;
+            } 
+
+            if(this.parent.right != null && this.parent.right.val == key) {
+                this.parent.right = null;
+            }
+            return;
+        }
+
+        if (!isLeaf(node)) {
+            TreeNode sw = swap(node);
+            toLeafAndCut(sw);
         }
     }
 
@@ -38,17 +61,12 @@ class Solution {
         if (node.val == key) {
             return node;
         }
+        this.parent = node;   // 여기: 내가 찾는 노드가 아니니, 내려가기 전에 나를 기억
 
         if (key < node.val) {
-            if (treeNode.left == null) {
-                return null;
-            }
-            find(TreeNode.left);
+            return find(node.left);
         } else {
-            if (treeNode.right == null) {
-                return null;
-            }
-            find(treeNode.right);
+            return find(node.right);
         }
     }
 
@@ -62,19 +80,38 @@ class Solution {
 
     }
 
-    public void swap(TreeNode node) {
-        int v1 = node.val;
-        // right first
+    public TreeNode swap(TreeNode node) {
+        // 오른쪽이 있으면: 오른쪽에서 가장 작은 값
         if (node.right != null) {
-            int rv = node.right.val;
-            node.val = rv;
-            node.right.val = v1;
-            return;
-        } else (node.left != null) {
-            int lv = node.right.val;
-            node.val = lv;
-            node.left.val = v1;
-            return;
+            TreeNode p = node;
+            TreeNode target = node.right;
+            while (target.left != null) {
+                p = target;
+                target = target.left;
+            }
+
+            int tmp = node.val;
+            node.val = target.val;
+            target.val = tmp;
+            this.parent = p;
+            return target;
         }
+
+        // 왼쪽만 있으면: 왼쪽에서 가장 큰 값
+        if (node.left != null) {
+            TreeNode p = node;
+            TreeNode target = node.left;
+            while (target.right != null) {
+                p = target;
+                target = target.right;
+            }
+
+            int tmp = node.val;
+            node.val = target.val;
+            target.val = tmp;
+            this.parent = p;
+            return target;
+        }
+        return node;
     }
 }
